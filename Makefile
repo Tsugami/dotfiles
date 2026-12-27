@@ -29,4 +29,4 @@ test: $(FISHTAPE)
 
 $(FISHTAPE):
 	@mkdir -p $(@D)
-	@curl -fsSL -o $@ https://raw.githubusercontent.com/jorgebucaran/fishtape/$(FISHTAPE_VERSION)/functions/fishtape.fish
+	@curl --retry 3 -fsSL -o $@ https://raw.githubusercontent.com/jorgebucaran/fishtape/$(FISHTAPE_VERSION)/functions/fishtape.fish

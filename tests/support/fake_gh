@@ -1,0 +1,33 @@
+#!/bin/sh
+echo "$*" >>"$FAKE_GH_LOG"
+
+save_notes() {
+    while [ $# -gt 0 ]; do
+        [ "$1" = --notes-file ] && cp "$2" "$FAKE_GH_NOTES"
+        shift
+    done
+}
+
+fail_if_scheduled() {
+    remaining=$(cat "$FAKE_GH_FAILURES" 2>/dev/null || echo 0)
+    [ "$remaining" -gt 0 ] || return 0
+    echo $((remaining - 1)) >"$FAKE_GH_FAILURES"
+    echo "fake gh: simulated API error" >&2
+    exit 1
+}
+
+case "$1 $2" in
+    "release view")
+        grep -qx "$3" "$FAKE_GH_RELEASES" 2>/dev/null
+        exit $?
+        ;;
+    "release create")
+        fail_if_scheduled
+        save_notes "$@"
+        echo "$3" >>"$FAKE_GH_RELEASES"
+        exit 0
+        ;;
+esac
+
+echo "fake gh: unexpected arguments '$*' (expected release view or release create)" >&2
+exit 2
