@@ -1,14 +1,7 @@
-[user]
-	email = yslanramos.r@gmail.com
-	name = Yslan Ramos
-	signingkey = 43AAF72D3C791495
-
 [init]
- 	default = main
 	defaultBranch = main
 [core]
-	editor = vim
-	pager = delta
+	pager = "if command -v delta >/dev/null 2>&1; then delta; elif command -v less >/dev/null 2>&1; then less; else cat; fi"
 [alias]
 	# Defaults for aliases
 	# - aliases starting with:q
@@ -31,7 +24,7 @@
 	# Clean log
 	l =  log --graph --pretty=format:'%Cred%h%Creset %an: %s - %Creset %C(yellow)%d%Creset %Cgreen(%cr)%Creset' --abbrev-commit --date=relative
 	# Push current branch
-	psh = git push -u origin HEAD
+	psh = push -u origin HEAD
 	# List git aliases
 	alias = ! git config --get-regexp ^alias\\. | sed -e s/^alias\\.// -e s/\\ /\\ =\\ / | grep -v ^'alias '
 	# Credit an author on the latest commit
@@ -39,7 +32,7 @@
 	# View the current working tree status using the short format
 	s = status -s
 	st = status -s
-	clean-branchs = git remote prune origin
+	clean-branchs = remote prune origin
 [color "status"]
 	added = yellow
 	changed = green
@@ -51,13 +44,11 @@
 	frag = magenta bold
 	old = red bold
 	new = green bold
-[commit]
-	template = /home/yslan/.git_commit_msg_template.txt
-	gpgsign = true
 [interactive]
-    diffFilter = delta --color-only
+    diffFilter = "if command -v delta >/dev/null 2>&1; then delta --color-only; else cat; fi"
 [delta]
     navigate = true
+    pager = less -R
 	line-numbers = true
 [merge]
     conflictstyle = diff3
@@ -65,5 +56,3 @@
 	colorMoved = default
 [pull]
 	rebase = true
-[tag]
-	gpgsign = true
