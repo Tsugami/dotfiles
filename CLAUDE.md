@@ -45,7 +45,7 @@ Regras:
 - **Um arquivo por tema, nunca por tipo.** Nada de `aliases.fish`, `paths.fish` ou `completions.fish`: era assim antes, e mexer em Go exigia ler três arquivos. Algo novo de AWS vai num `aws.fish`, de Kubernetes em `kubernetes.fish`. Se o tema não existe, crie o arquivo.
 - As únicas exceções com prefixo são `conf.d/00-env.fish` (carrega `~/.env.fish`) e `conf.d/00-path.fish` (PATH base). O `00-` faz os dois rodarem antes dos temas, o que mantém os diretórios dos temas na frente do PATH base.
 - **Função nunca vai em `conf.d/`.** Vai em `functions/<nome>.fish`, carregada sob demanda.
-- **Completion nunca é carregada no startup.** Completion gerada pela ferramenta vai em `completions/<cmd>.fish` com o conteúdo `command -q <cmd>; and <cmd> completion fish | source`. Veja `asdf.fish` e `helmfile.fish`.
+- **Completion nunca é carregada no startup.** Completion gerada pela ferramenta vai em `completions/<cmd>.fish` com o conteúdo `command -q <cmd>; and <cmd> completion fish | source`. Veja `asdf.fish`, `helmfile.fish` e `k6.fish`.
 - Os temas não devem depender uns dos outros. A exceção é `go.fish` e `java.fish`, que leem o `$ASDF_DIR` de `asdf.fish`; funciona porque `a` vem antes de `g` e `j`.
 
 ### Armadilha de ordem de carga
@@ -83,7 +83,7 @@ Consequências:
 ### Não editar à mão
 
 - **Arquivos do fisher:** `fish_plugins`, `conf.d/nvm.fish`, `functions/fisher.fish`, `functions/nvm.fish`, `completions/fisher.fish` e `completions/nvm.fish`. O fisher rastreia esses arquivos pelas variáveis universais `_fisher_*_files`. Altere com `fisher install` ou `fisher remove`, e não renomeie nem mescle com um tema. Rode o fisher com `</dev/null`: quando a entrada padrão não é um terminal, ele espera ler nomes de plugins dela e trava.
-- **Completions geradas por ferramenta:** `stern.fish`, `nova.fish` e `openspec.fish`. Regenere com a própria ferramenta em vez de editar.
+- **Completions geradas por ferramenta:** `stern.fish`, `nova.fish`, `openspec.fish` e `bun.fish`. Regenere com a própria ferramenta em vez de editar.
 - **`fish_variables`:** tem variáveis universais e está no `.gitignore`.
 - **`~/.env.fish`:** segredos locais, fora do repo. Nunca leia nem imprima os valores.
 - Se o instalador do rustup recriar `conf.d/rustup.fish`, apague o arquivo. O `rust.fish` já faz `source $CARGO_HOME/env.fish`.

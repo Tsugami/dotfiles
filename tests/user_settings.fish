@@ -16,6 +16,10 @@ echo 'set -gx CARGO_ENV_LOADED yes' >~/custom-cargo/env.fish
 mkdir -p ~/.terragrunt/bin
 @test "pasta do Terragrunt que existe entra no PATH" (eval_after_conf_d terraform 'contains -- ~/.terragrunt/bin $PATH; and echo presente; or echo ausente') = presente
 
+@test "opencode sem a pasta de instalação não muda o PATH" (eval_after_conf_d opencode 'string join : -- $PATH') = $HOME/fakebin
+mkdir -p ~/.opencode/bin
+@test "opencode instalado na home entra no PATH" (eval_after_conf_d opencode 'contains -- ~/.opencode/bin $PATH; and echo presente; or echo ausente') = presente
+
 mkdir -p ~/custom-jdk/bin ~/custom-android/platform-tools
 @test "JAVA_HOME configurado entra no PATH" (eval_after_conf_d java 'contains -- $JAVA_HOME/bin $PATH; and echo presente; or echo ausente' JAVA_HOME=$HOME/custom-jdk) = presente
 @test "ANDROID_HOME configurado entra no PATH" (eval_after_conf_d android 'contains -- $ANDROID_HOME/platform-tools $PATH; and echo presente; or echo ausente' ANDROID_HOME=$HOME/custom-android) = presente
