@@ -1,3 +1,1 @@
-#!/usr/bin/env fish
-
-[ -f ~/.env.fish ] && source ~/.env.fish
+test -f ~/.env.fish; and source ~/.env.fish

@@ -1,31 +1,15 @@
-function dot_install_tmux
-  set tmux_version (get_tmux_version)
-  set arch (uname -m)
-  set os_sys (uname -s)
-  set platform "$os_sys-$arch"
-  set tmp_dir $HOME
-  set bin_dir "$HOME/.local/bin"
-  set repo_url "https://github.com/tmux/tmux-builds"
-  set downloads_url "$repo_url/releases/download/v$tmux_version"
-  set url "$downloads_url/tmux-$tmux_version-$platform.tar.gz"
-  set filename "tmux-$tmux_version-$platform.tar.gz"
+function dot_install_tmux --description 'Instala em ~/.local/bin o tmux estático da última release do tmux-builds'
+    set -l fallback_version 3.6a
+    set -l tmux_version (tmux_latest_version; or echo $fallback_version)
+    set -l platform (__dot_install_tmux_platform); or return 1
+    set -l work_dir (mktemp -d)
 
-  echo "Downloading tmux v$tmux_version for $platform..."
-  curl -L -o $tmp_dir/$filename $url
-  if test $status -ne 0
-    echo "Failed to download tmux from $url"
-    return 1
-  end
+    __dot_install_tmux_fetch $tmux_version $platform $work_dir
+    and mkdir -p ~/.local/bin
+    and mv $work_dir/tmux ~/.local/bin/
+    set -l install_status $status
 
-  echo "Extracting tmux..."
-  tar -xzf $tmp_dir/$filename -C $tmp_dir
-  rm -rf $tmp_dir/$filename
-  if test $status -ne 0
-    echo "Failed to extract $filename"
-    return 1
-  end
-
-  echo "Installing tmux to $bin_dir..."
-  mkdir -p $bin_dir
-  mv $tmp_dir/tmux $bin_dir/
+    rm -rf $work_dir
+    test $install_status -eq 0; and echo "tmux $tmux_version installed in ~/.local/bin"
+    return $install_status
 end
