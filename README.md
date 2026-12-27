@@ -16,8 +16,8 @@ This repository contains my personal configurations for development and daily us
 - [delta](https://github.com/dandavison/delta) - A syntax-highlighting pager for git, diff, and grep output.
 - [bottom](https://github.com/ClementTsang/bottom) - alternative to `top`, interactive text-based system monitor, process viewer and process manager.
 - [procs](https://github.com/dalance/procs) - alternative to `ps`, tool for getting information about processes. It provides convenient, human-readable (and colored) output format by default.
-- [exa](https://github.com/ogham/exa) - alternative to `ls`, tool for listing directory contents.
-- [bat](https://github.com/sharkdp/bat) - alternative to `cat`, tool for see files with syntax highlighting.
+- [eza](https://github.com/eza-community/eza) - alternative to `ls`, tool for listing directory contents (the older `exa` also works).
+- [bat](https://github.com/sharkdp/bat) - alternative to `cat`, tool for see files with syntax highlighting (`batcat` on Debian/Ubuntu also works).
 - [Github CLI](https://cli.github.com/) - Tool for working with Github from command line (create PR, issues, etc)
 
 - [Fish shell](https://fishshell.com/) - shell user-friendly
@@ -28,19 +28,70 @@ This repository contains my personal configurations for development and daily us
 
 ## Installation
 
+Works on macOS, any Linux distro and Windows. Nothing requires root except the optional package installation.
+
+### macOS and Linux
+
+Requires `git`, `make` and `curl`:
+
 ```sh
-curl -L https://raw.githubusercontent.com/Tsugami/dotfiles/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Tsugami/dotfiles/main/install.sh | sh
 ```
+
+It clones the repo to `~/.dotfiles` and links the configs into your home. Anything already in place (for example an existing `~/.config/fish`) is moved to `<name>.backup.<date>` first.
+
+To install the tools with your package manager (Homebrew, apt, dnf, pacman, zypper or apk; uses `sudo` when not root):
+
+```sh
+make -C ~/.dotfiles install-packages
+```
+
+Without root, install the tools in your home instead: `~/.local/bin`, `~/.local/go` and `~/.local/nvim` are already on the PATH, and `GOROOT`, `CARGO_HOME`, `BUN_INSTALL`, `ASDF_DIR`, `JAVA_HOME` and `ANDROID_HOME` are respected when set. Put machine-specific values in `~/.env.fish`, which is loaded first and never versioned.
+
+Set your git identity once; it goes to `~/.gitconfig`, outside the repo:
+
+```sh
+git config --global user.name "Your Name"
+git config --global user.email you@example.com
+```
+
+### Windows
+
+See [windows/README.md](windows/README.md). fish, tmux and Ghostty run inside [WSL](https://learn.microsoft.com/windows/wsl/install), using the Linux installation above.
 
 ## 🔧 Project Structure
 
 ```
 .dotfiles/
 ├── .config/
+│   ├── fish/         # fish configurations
+│   ├── ghostty/      # Ghostty configuration
 │   ├── git/          # Git configurations
-│   └── tmux/         # Tmux configurations
-│   └── fish/         # fish configurations
-└── Makefile         # Automation scripts
+│   └── tmux/         # Tmux configurations (submodule)
+├── scripts/          # link.sh and install-packages.sh (POSIX sh)
+├── tests/            # fish tests, run with make test
+├── windows/          # PowerShell, Windows Terminal and git setup for Windows
+├── install.sh        # macOS and Linux installer
+└── Makefile          # setup, link, install-packages, test
+```
+
+### Fish layout
+
+Fish's own directories, one theme per file name:
+
+| Path | Loaded | Holds |
+|---|---|---|
+| `conf.d/<theme>.fish` | at startup, alphabetical | PATH, variables and abbreviations of one theme (`go.fish`, `git.fish`, `kubernetes.fish`...) |
+| `functions/<name>.fish` | on first call | one function per file |
+| `completions/<cmd>.fish` | on first `<Tab>` after `<cmd>` | completion of one command (`aws.fish`, `stern.fish`...) |
+| `config.fish` | after `conf.d/` | prompt and key bindings |
+
+`conf.d/00-env.fish` sources `~/.env.fish` (machine-local secrets, not versioned) and `conf.d/00-path.fish` sets the base PATH; the `00-` prefix makes them run first. `nvm.fish` and `fisher.fish` are managed by [fisher](https://github.com/jorgebucaran/fisher) through `fish_plugins`: don't edit them.
+
+Fish functions and `conf.d/` themes are tested with [fishtape](https://github.com/jorgebucaran/fishtape), downloaded to `.cache/` on the first run (needs fish 3.5+):
+
+```bash
+make test
 ```
 
 ## 🎯 Useful Commands
