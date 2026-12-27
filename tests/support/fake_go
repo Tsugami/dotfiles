@@ -1,0 +1,6 @@
+#!/bin/sh
+if [ "$*" != "env GOBIN GOPATH" ]; then
+    echo "fake go: unexpected arguments '$*' (expected: env GOBIN GOPATH)" >&2
+    exit 2
+fi
+printf '%s\n%s\n' "${FAKE_GO_GOBIN:-}" "${FAKE_GO_GOPATH:-$HOME/go}"

@@ -1,42 +1,36 @@
-.PHONY: all setup download_git_modules setup_tmux link reload reload-tmux install-packages
+.PHONY: all setup download_git_modules setup_tmux link reload reload-tmux install-packages test
 
-UNAME := $(shell uname)
-
-BREW_PACKAGES = git-delta gh neovim fish claude-code tmux git
+FISHTAPE_VERSION = 4.1.1
+FISHTAPE = .cache/fishtape-$(FISHTAPE_VERSION).fish
 
 all: setup
-	fish
+	@command -v fish >/dev/null 2>&1 && fish || echo "[WARN] fish is not installed: run make install-packages"
 
-setup: download_git_modules setup_tmux link
+setup: download_git_modules link
 	@echo "[INFO] Setup complete"
 
 install-packages:
-ifeq ($(UNAME), Darwin)
-	@echo "[INFO] Installing packages via brew..."
-	@brew install $(BREW_PACKAGES)
-else
-	@echo "[WARN] install-packages only supported on macOS"
-endif
+	@./scripts/install-packages.sh
 
 download_git_modules:
 	@echo "[INFO] Downloading git modules..."
-	@git fetch --all
 	@git submodule update --init --recursive --remote
-	@git submodule foreach --recursive git submodule update --init --recursive --remote
 
 link:
 	@echo "[INFO] Linking files..."
-	@ln -s -f $(PWD)/.config/git $(HOME)/.config
-	@ln -s -f $(PWD)/.config/starship.toml $(HOME)/.config/starship.toml
-	@ln -s -f $(PWD)/.config/fish $(HOME)/.config
-	@ln -s -f $(PWD)/.config/ghostty $(HOME)/.config
+	@./scripts/link.sh
 
-setup_tmux:
-	@echo "[INFO] Linking tmux files..."
-	@ln -s -f $(PWD)/tmux.conf $(HOME)/.tmux.conf
+setup_tmux: link
 
 reload: reload-tmux
 
 reload-tmux:
 	@echo "[INFO] Reloading tmux..."
-	@tmux source-file $(PWD)/tmux.conf
+	@tmux source-file $(CURDIR)/tmux.conf
+
+test: $(FISHTAPE)
+	@fish --no-config tests/support/run.fish $(FISHTAPE)
+
+$(FISHTAPE):
+	@mkdir -p $(@D)
+	@curl -fsSL -o $@ https://raw.githubusercontent.com/jorgebucaran/fishtape/$(FISHTAPE_VERSION)/functions/fishtape.fish
