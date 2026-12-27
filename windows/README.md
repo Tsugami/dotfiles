@@ -1,19 +1,21 @@
 ## Installation
 
+fish, tmux and Ghostty don't run natively on Windows. To use them, install [WSL](https://learn.microsoft.com/windows/wsl/install) and follow the Linux installation in the [main README](../README.md) inside it. The steps below set up PowerShell, Windows Terminal, git and starship.
+
 1. Install [Chocolatey](https://chocolatey.org/).
 2. Run this command in PowerShell as administrator
 
 ```powershell
-Invoke-Expression ((New-Object System.Net.WebClient).DownloadString('https://raw.githubusercontent.com/Tsugami/dotfiles/master/windows/install.ps1'))
+Invoke-Expression ((New-Object System.Net.WebClient).DownloadString('https://raw.githubusercontent.com/Tsugami/dotfiles/main/windows/install.ps1'))
 ```
 
-To install Windows dependents, run the [`deps.ps1`](https://github.com/Tsugami/dotfiles/blob/master/windows/deps.ps1):
+To install Windows dependents, run the [`deps.ps1`](https://github.com/Tsugami/dotfiles/blob/main/windows/deps.ps1):
 
 ```powershell
 . deps.ps1
 ```
 
-You should run [`bootstrap.ps1`](https://github.com/Tsugami/dotfiles/blob/master/windows/bootstrap.ps1) to update something:
+You should run [`bootstrap.ps1`](https://github.com/Tsugami/dotfiles/blob/main/windows/bootstrap.ps1) to update something:
 
 ```powershell
 . bootstrap.ps1

@@ -10,6 +10,8 @@ choco install vscode
 choco install vim
 
 choco install gh
+choco install delta
+choco install starship
 choco install git -params "/GitAndUnixToolsOnPath /NoShellIntegration /NoGuiHereIntegration /WindowsTerminalProfile"
 
 choco install googlechrome

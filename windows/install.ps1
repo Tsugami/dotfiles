@@ -1,26 +1,19 @@
 #Requires -RunAsAdministrator
 
-try {
-  cinst | Out-Null
-}
-catch [System.Management.Automation.CommandNotFoundException] {
-  throw "Please, install the chocolatey package manager first. see: https://chocolatey.org/install"
+if (-not (Get-Command choco -ErrorAction SilentlyContinue)) {
+  throw "choco was not found in PATH (expected the Chocolatey package manager, see https://chocolatey.org/install)"
 }
 
-try {
-  git | Out-Null
-}
-catch [System.Management.Automation.CommandNotFoundException] {
-  choco install git.install  --limit-output -params '"/GitAndUnixToolsOnPath /NoShellIntegration /NoGuiHereIntegration /WindowsTerminalProfile"'
+if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
+  choco install git.install --limit-output -params '"/GitAndUnixToolsOnPath /NoShellIntegration /NoGuiHereIntegration /WindowsTerminalProfile"'
 }
 
-$DotfileDir = Join-Path $env:USERPROFILE ".dotfiles"
+$DotfilesDir = Join-Path $env:USERPROFILE '.dotfiles'
 
-git clone https://github.com/Tsugami/dotfiles.git $DotfileDir
+if (Test-Path $DotfilesDir) {
+  Write-Host "$DotfilesDir already exists; to update it, run: . $DotfilesDir\windows\bootstrap.ps1"
+  return
+}
 
-$DotfileWindowDir = Join-Path $DotfileDir "window"
-
-Push-Location $DotfileWindowDir
-. ./bootstrap.ps1
-Pop-Location
-
+git clone https://github.com/Tsugami/dotfiles.git $DotfilesDir
+. (Join-Path $DotfilesDir 'windows\bootstrap.ps1')

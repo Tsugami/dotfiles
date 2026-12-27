@@ -51,7 +51,7 @@ function sudo() {
 }
 
 function Reload-Powershell {
-  $newProcess = new-object System.Diagnostics.ProcessStartInfo "PowerShell";
+  $newProcess = new-object System.Diagnostics.ProcessStartInfo (Get-Process -Id $PID).Path;
   $newProcess.Arguments = "-nologo";
   [System.Diagnostics.Process]::Start($newProcess);
   exit

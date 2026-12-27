@@ -1,1 +1,1 @@
-[Environment]::SetEnvironmentVariable('EDITOR','vscode')
+[Environment]::SetEnvironmentVariable('EDITOR', 'code --wait')
