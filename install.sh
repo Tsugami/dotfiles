@@ -16,5 +16,5 @@ if [ -d "$dotfiles_dir" ]; then
     exit 0
 fi
 
-git clone --recursive "$repo_url" "$dotfiles_dir"
+git clone "$repo_url" "$dotfiles_dir"
 make -C "$dotfiles_dir"
