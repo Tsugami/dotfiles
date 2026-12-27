@@ -20,9 +20,12 @@ O `make link` (que chama `scripts/link.sh`) cria links simbólicos de `~/.config
 - **Nomes de pacotes mudam por distro:** `bat` é `batcat` no Debian/Ubuntu, `exa` foi substituído por `eza`, `gh` é `github-cli` no Arch e no Alpine, e `git-delta` é `delta` no Alpine. O `cli.fish` e o `scripts/install-packages.sh` já tratam esses casos.
 - **Ferramenta opcional nunca é obrigatória.** O git usa o `delta` só se ele existir, senão `less`, senão `cat`. Sem esse cuidado, o `git log` dava `fatal: unable to execute pager`.
 - **Scripts de instalação** (`install.sh`, `scripts/*.sh`) são POSIX `sh`: nada de bash, e nada de `sed -i`, que tem sintaxe diferente no GNU e no BSD do macOS. Use `ln -sfn`, que funciona no GNU, no BSD e no BusyBox. Sem o `-n`, quando o destino já é um link para uma pasta, o `ln` cria o link novo **dentro** dela: foi assim que um `.config/git/git` quebrado, apontando para `/home/tsugami/...`, entrou no repo.
-- **URLs do GitHub em HTTPS** no clone e nos submódulos. Por SSH, só funciona para quem tem chave cadastrada.
+- **URLs do GitHub em HTTPS** no clone. Por SSH, só funciona para quem tem chave cadastrada.
 - **Área de transferência no tmux:** `pbcopy` no macOS, `wl-copy` no Wayland, `xclip` no X11 e `clip.exe` no WSL. O `tmux.conf` escolhe com `if` síncrono, em que o último que casar vence.
-- **Versões mínimas:** a configuração do fish roda em fish 3.3 ou mais novo (testado no Ubuntu 22.04). Os testes precisam de fish 3.5, por causa do fishtape, e o `make test` avisa quando o fish é antigo.
+- **A config do tmux em uso é o `tmux.conf` da raiz,** ligado em `~/.tmux.conf`. O `.config/tmux/` é a cópia do Oh my tmux! que veio do repo `Tsugami/.tmux`, hoje arquivado. Antes era um submódulo, e virou arquivos comuns em dezembro de 2026. Nada carrega essa pasta, então editar lá não muda o tmux.
+- **Opção que só existe em tmux novo** vai com `set -q`, que ignora opção desconhecida em vez de dar erro ao carregar a config. O `allow-passthrough` só existe a partir do tmux 3.3, e o Ubuntu 22.04 traz o 3.2a. As linhas `allow-passthrough`, `focus-events`, `extended-keys` e `terminal-features 'xterm*:extkeys'` são o que o Claude Code pede para o Shift+Enter e as notificações funcionarem dentro do tmux.
+- **Versão mínima do fish: 4.10.0.** A checagem fica em `functions/__dotfiles_check_fish_version.fish`. O shell interativo avisa no startup, pelo `conf.d/dotfiles.fish`, e o `make test` para com erro. O fish das distros costuma ser mais antigo: Debian 12 traz 3.6, Ubuntu 22.04 traz 3.3, Fedora traz 4.9 e Alpine traz 4.8. Para esses casos, o `scripts/install-fish.sh`, chamado pelo `install-packages`, instala o build estático oficial em `~/.local/bin`, sem root. Ele não baixa nada quando já existe um fish suportado.
+- **Para subir o mínimo do fish,** mude a versão em `__dotfiles_check_fish_version.fish` e em `install-fish.sh`, e troque as duas somas sha256 do instalador pelas que o GitHub publica: `gh api repos/fish-shell/fish-shell/releases/tags/<versão> --jq '.assets[] | .name + " " + .digest'`. O teste "a versão que o install-fish.sh instala é suportada" falha se o instalador ficar abaixo do mínimo. Se o projeto do fish reenviar um asset, a soma muda e o instalador para com erro, o que é de propósito: o asset x86_64 do 4.10.0 já foi reenviado uma vez, dois dias depois do release, e o binário novo se identifica como 4.10.1, versão que não tem tag. Por isso o instalador roda o binário depois de instalar e mostra a versão que ele informa, não a do nome do arquivo.
 
 ## Fish
 
@@ -53,7 +56,7 @@ O `conf.d/` roda **antes** do `config.fish`. Uma variável definida no `config.f
 
 Sempre `fish_add_path --path <dir>`, e `--path --append` para prioridade baixa. Sem `--path`, ele grava na variável universal `fish_user_paths`, que persiste em `fish_variables` mesmo depois que a linha sai do repo. Nunca use `set -gx PATH "$PATH:..."`.
 
-Como ele se comporta, testado no fish 4.9:
+Como ele se comporta, testado no fish 4.10:
 
 | O que recebe | Resultado |
 |---|---|
@@ -70,11 +73,11 @@ Consequências:
 ### Convenções
 
 - **Atalhos:** `abbr -a <nome> <expansão>` dentro de `if status is-interactive`. `alias` só para substituir um comando do sistema (`ls`, `cat`, `ps` e `top` em `cli.fish`). Abreviação que usa variável vai entre aspas simples, `abbr -a dev 'cd $DEV_HOME'`, para a variável ser lida na hora de executar.
-- **Startup silencioso:** nada de `echo` ou `printf` em `conf.d/`. Saída no startup quebra uso não interativo, como `scp`. O sistema antigo de log (`log_debug`, `DF_LOG_LEVEL`) foi removido por isso. Para investigar a inicialização, use `fish --profile-startup /tmp/fish.prof`.
+- **Startup silencioso:** nada de `echo` ou `printf` em `conf.d/`. Saída no startup quebra uso não interativo, como `scp`. A única saída permitida é o aviso de fish abaixo do mínimo, e só no modo interativo. O sistema antigo de log (`log_debug`, `DF_LOG_LEVEL`) foi removido por isso. Para investigar a inicialização, use `fish --profile-startup /tmp/fish.prof`.
 - **Variáveis:** `set -gx` para exportar e `set -l` para local. `set` sem escopo no topo de um arquivo do `conf.d/` cria variável global sem querer.
 - **Comentários:** seguem a seção "Code Comments" abaixo, ou seja, nenhum por padrão. A documentação do layout fica na seção "Fish layout" do `README.md`.
 - Sem shebang em `conf.d/`, porque esses arquivos são carregados com `source` e não executados.
-- **Sintaxe compatível com fish 3.3:** use `bind \ce` e não `bind ctrl-e`, e blocos `if` em vez de `return` no topo do arquivo.
+- **Sintaxe:** a configuração pode usar tudo o que o fish 4.10 tem. A exceção é o código que roda justamente em fish antigo para avisar que ele é antigo: `__dotfiles_check_fish_version.fish`, o `conf.d/dotfiles.fish` e as duas primeiras linhas de `tests/support/run.fish`. Ali, só sintaxe que o fish 3.0 entende: nada de `path`, `$(...)` ou grupos nomeados no `string match`.
 - **Recarregar** é `exec fish`. `source config.fish` não recarrega nada do `conf.d/`. A função `reload` faz `git pull`, `make setup` e `exec fish`. Use `make setup` e não `make`, porque o alvo padrão abre um fish dentro do fish.
 
 ### Não editar à mão
@@ -102,7 +105,7 @@ Consequências:
    ```
    Para refatorações, salve essa saída (e também `abbr --show`, `functions -n` e as variáveis do tema) antes de mexer, e compare com `diff` depois. A refatoração por temas manteve o PATH idêntico linha por linha, e esse é o critério.
 4. Modo não interativo, que tem de sair vazio: `fish -c true`.
-5. **Em Linux de verdade**, quando a mudança toca startup, scripts ou pacotes. No Mac, use o Podman: `podman machine start`, rode o repo copiado em `debian:12`, `ubuntu:22.04`, `fedora:latest` e `alpine:latest` (o Alpine usa BusyBox, não GNU) e depois `podman machine stop`. Passe `-e TERM=xterm-256color`, senão o fish reclama do terminal. Copie o repo para dentro do container em vez de montar com escrita, e apague o `fish_variables` da cópia.
+5. **Em Linux de verdade**, quando a mudança toca startup, scripts ou pacotes. No Mac, use o Podman: `podman machine start`, rode o repo copiado em `debian:12`, `ubuntu:22.04`, `fedora:latest` e `alpine:latest` (o Alpine usa BusyBox, não GNU) e depois `podman machine stop`. Passe `-e TERM=xterm-256color`, senão o fish reclama do terminal. Copie o repo para dentro do container em vez de montar com escrita, e apague o `fish_variables` da cópia. Como o fish dessas distros é mais antigo que o 4.10, rode `scripts/install-packages.sh` antes e ponha `~/.local/bin` na frente do PATH do container.
 
 Se rodar esses comandos a partir do zsh, não guarde `env -i ...` numa variável `$E` para reaproveitar: o zsh não separa palavras e tenta executar a string inteira. Use uma função.
 
@@ -115,7 +118,8 @@ Se rodar esses comandos a partir do zsh, não guarde `env -i ...` numa variável
 - **Testes de tema (`conf.d/`):** use `eval_after_conf_d <tema> '<expressão>' VAR=valor...`, de `tests/support/setup.fish`. Ele carrega só aquele tema num fish isolado, com `PATH=~/fakebin`, e imprime o resultado da expressão.
 - **Fakes de I/O externo** ficam em `tests/support/`. `fake_<comando>.fish` define uma função com o nome do comando e é configurada por variáveis globais `fake_<comando>_*`. Quando o código testa com `command -q`, que ignora funções, o fake é um executável `fake_<comando>` copiado para uma pasta do PATH do teste. Teste nenhum pode acessar a rede: o `curl` é sempre o fake.
 - **Regressão:** depois de corrigir um bug, reintroduza o bug numa cópia do código e confirme que algum teste falha. Foi assim que os testes atuais foram validados.
-- **Cores nos testes:** filtre com `$terminal_codes_pattern`, de `tests/support/setup.fish`. O fish 3.6 emite `\e(B` além de `\e[...m`.
+- **Cores nos testes:** filtre com `$terminal_codes_pattern`, de `tests/support/setup.fish`. Ele cobre `\e[...m`, o único formato que o fish 4.10 emite, em qualquer `TERM`.
+- **Testes de script `sh`:** o fake é um executável copiado para `~/fakebin`, na frente do PATH. Exemplos: `fake_gh`, `fake_curl`, `fake_uname` e `fake_fish`. O `fake_fish` lê a versão do arquivo `fish-version` da própria pasta, o que permite ter dois fish com versões diferentes no mesmo teste.
 - **`dot_install_tmux`:** o nome dos arquivos de release do `tmux-builds` é `tmux-<versão>-<macos|linux>-<arm64|x86_64>.tar.gz`, e não o `Darwin`/`aarch64` que o `uname` devolve. Por isso existe o `__dot_install_tmux_platform`. Antes de mudar a URL, confira com `gh api repos/tmux/tmux-builds/releases/latest --jq '.assets[].name'`.
 
 ## Ghostty
@@ -131,9 +135,32 @@ Roda em macOS e Linux; não existe para Windows. O arquivo é o mesmo nos dois, 
 
 - **Identidade fica fora do repo,** em `~/.gitconfig`, que o git lê depois de `~/.config/git/config`. O `scripts/link.sh` cria o arquivo vazio e avisa quando falta nome e e-mail. Com o `~/.gitconfig` existindo, `git config --global` grava nele e não no repo. Nunca coloque `[user]` em `.config/git/config`.
 - Alias de git sem `!` não repete o `git`: é `psh = push -u origin HEAD`, não `git push ...`.
-- Commits direto na `main`, como no resto do histórico. Mensagem curta em inglês, em minúsculas, com prefixo opcional `chore:`/`fix:`.
+- Commits direto na `main`, como no resto do histórico. Mensagem curta em inglês, em minúsculas, no formato Conventional Commits, porque o prefixo define a versão do release (veja "Releases").
 - **Nunca** adicione `Co-Authored-By` de IA nem assinatura de ferramenta em commit ou PR.
 - Commit e push só quando pedido. Outras máquinas também fazem push neste repo: se o push for rejeitado, não use force-push; mostre os commits remotos e pergunte como integrar.
+
+## Releases
+
+Todo push na `main` gera um GitHub Release, pelo `.github/workflows/release.yml`:
+
+1. O job `test` instala o fish com `scripts/install-fish.sh`, roda o `shellcheck` em `install.sh` e `scripts/*.sh`, e roda o `make test`. Release só sai com os testes passando.
+2. O job `release` roda o `scripts/publish-release.sh`, que calcula a versão com o `scripts/next-version.sh` a partir das mensagens desde o último release:
+
+| Mensagem | Versão |
+|---|---|
+| `tipo!:` ou rodapé `BREAKING CHANGE:` | major |
+| `feat:` ou `feat(escopo):` | minor |
+| qualquer outra, com ou sem prefixo | patch |
+
+O primeiro release é `v1.0.0`. O que impede a pipeline de falhar por motivo alheio ao código:
+
+- **Pode rodar de novo:** se o commit já tem release, ela termina com sucesso sem criar nada. Se o commit tem a tag mas não o release, ela cria o release com essa tag.
+- **Tags fora do padrão `vX.Y.Z`** (como `v2.0.0-rc.1`) são ignoradas, e versão já usada por outra tag pula para a próxima livre.
+- **Erro passageiro da API do GitHub:** o `gh release create` é tentado três vezes.
+- **Pushes seguidos** entram na fila do grupo `release`, sem cancelar o que já está rodando. Um push que fica para trás não perde nada, porque as notas do próximo release listam todos os commits desde o anterior.
+- **Sem `apt-get` no CI:** o runner `ubuntu-latest` já traz `shellcheck`, `make`, `curl` e `gh`, e o fish vem do build oficial com sha256 fixado.
+
+O `actions/checkout` está fixado pelo SHA do commit. Para atualizar, pegue o SHA da nova tag com `gh api repos/actions/checkout/git/ref/tags/<tag>` e valide o workflow com `actionlint` (no Mac, a imagem `docker.io/rhysd/actionlint` no Podman).
 
 ## Code style
 - Functions: 4-20 lines. Split if longer.

@@ -32,7 +32,7 @@ Works on macOS, any Linux distro and Windows. Nothing requires root except the o
 
 ### macOS and Linux
 
-Requires `git`, `make` and `curl`:
+Requires `git`, `make` and `curl`, and [fish](https://fishshell.com) 4.10.0 or newer:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/Tsugami/dotfiles/main/install.sh | sh
@@ -44,6 +44,13 @@ To install the tools with your package manager (Homebrew, apt, dnf, pacman, zypp
 
 ```sh
 make -C ~/.dotfiles install-packages
+```
+
+When your distro ships a fish older than 4.10.0, `install-packages` also installs the official fish build to `~/.local/bin`, without root. To make it your login shell (needs root once):
+
+```sh
+echo ~/.local/bin/fish | sudo tee -a /etc/shells
+chsh -s ~/.local/bin/fish
 ```
 
 Without root, install the tools in your home instead: `~/.local/bin`, `~/.local/go` and `~/.local/nvim` are already on the PATH, and `GOROOT`, `CARGO_HOME`, `BUN_INSTALL`, `ASDF_DIR`, `JAVA_HOME` and `ANDROID_HOME` are respected when set. Put machine-specific values in `~/.env.fish`, which is loaded first and never versioned.
@@ -67,9 +74,10 @@ See [windows/README.md](windows/README.md). fish, tmux and Ghostty run inside [W
 │   ├── fish/         # fish configurations
 │   ├── ghostty/      # Ghostty configuration
 │   ├── git/          # Git configurations
-│   └── tmux/         # Tmux configurations (submodule)
-├── scripts/          # link.sh and install-packages.sh (POSIX sh)
+│   └── tmux/         # Oh my tmux! copy migrated from Tsugami/.tmux (not loaded)
+├── scripts/          # install, link and release scripts (POSIX sh)
 ├── tests/            # fish tests, run with make test
+├── .github/          # release workflow
 ├── windows/          # PowerShell, Windows Terminal and git setup for Windows
 ├── install.sh        # macOS and Linux installer
 └── Makefile          # setup, link, install-packages, test
@@ -88,18 +96,16 @@ Fish's own directories, one theme per file name:
 
 `conf.d/00-env.fish` sources `~/.env.fish` (machine-local secrets, not versioned) and `conf.d/00-path.fish` sets the base PATH; the `00-` prefix makes them run first. `nvm.fish` and `fisher.fish` are managed by [fisher](https://github.com/jorgebucaran/fisher) through `fish_plugins`: don't edit them.
 
-Fish functions and `conf.d/` themes are tested with [fishtape](https://github.com/jorgebucaran/fishtape), downloaded to `.cache/` on the first run (needs fish 3.5+):
+Fish functions and `conf.d/` themes are tested with [fishtape](https://github.com/jorgebucaran/fishtape), downloaded to `.cache/` on the first run:
 
 ```bash
 make test
 ```
 
-## 🎯 Useful Commands
+### Releases
 
-Update all submodules:
-```bash
-make download_git_modules
-```
+Every push to `main` runs the tests and publishes a GitHub Release. The version comes from the commit messages since the last release: `feat:` bumps the minor, `type!:` or a `BREAKING CHANGE:` footer bumps the major, and anything else bumps the patch.
+
 ## 🔄 Maintenance
 
 To update all configurations:
@@ -109,6 +115,8 @@ make setup
 ```
 
 ## Tmux Shortcuts
+
+`tmux.conf` enables `allow-passthrough`, `extended-keys` and `focus-events`, so Shift+Enter and desktop notifications work in [Claude Code](https://claude.com/claude-code) inside tmux. After changing them, detach, attach again and restart Claude Code.
 
 Prefix: `Ctrl+b` or `Ctrl+a`
 
