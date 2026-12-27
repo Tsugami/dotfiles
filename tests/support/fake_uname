@@ -1,0 +1,9 @@
+#!/bin/sh
+case "$1" in
+    -s) echo "$FAKE_UNAME_KERNEL" ;;
+    -m) echo "$FAKE_UNAME_MACHINE" ;;
+    *)
+        echo "fake uname: unexpected argument '$1' (expected -s or -m)" >&2
+        exit 2
+        ;;
+esac

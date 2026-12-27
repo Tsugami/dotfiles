@@ -1,0 +1,8 @@
+#!/bin/sh
+version_file="$(dirname "$0")/fish-version"
+[ -f "$version_file" ] || exit 127
+if [ "$*" != "--no-config -c echo \$version" ]; then
+    echo "fake fish: unexpected arguments '$*' (expected: --no-config -c echo \$version)" >&2
+    exit 2
+fi
+cat "$version_file"

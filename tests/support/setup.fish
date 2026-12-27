@@ -1,6 +1,6 @@
 set --prepend fish_function_path (path resolve (status dirname)/../../.config/fish/functions)
 
-set --global terminal_codes_pattern '\e\[[0-9;]*[A-Za-z]|\e\([A-Z0-9]'
+set --global terminal_codes_pattern '\e\[[0-9;]*[A-Za-z]'
 set --global conf_d_dir (path resolve (status dirname)/../../.config/fish/conf.d)
 
 function eval_after_conf_d --argument-names conf_name expression

@@ -1,8 +1,6 @@
 #!/bin/sh
 set -eu
 
-required_packages="git fish tmux neovim"
-
 as_root() {
     if [ "$(id -u)" -eq 0 ]; then
         "$@"
@@ -58,7 +56,8 @@ optional_packages() {
 
 package_manager=$(detect_package_manager)
 refresh_package_index "$package_manager"
-install_packages "$package_manager" $required_packages
+install_packages "$package_manager" git fish tmux neovim
+"$(dirname "$0")/install-fish.sh"
 for package in $(optional_packages "$package_manager"); do
     install_packages "$package_manager" "$package" || echo "[WARN] optional package '$package' is not available in $package_manager, skipped" >&2
 done

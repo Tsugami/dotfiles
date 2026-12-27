@@ -1,0 +1,9 @@
+#!/bin/sh
+for argument in "$@"; do
+    url="$argument"
+done
+echo "$url" >>"$FAKE_CURL_LOG"
+while [ $# -gt 0 ]; do
+    [ "$1" = -o ] && echo "fake archive" >"$2"
+    shift
+done

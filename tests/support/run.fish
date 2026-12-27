@@ -1,9 +1,5 @@
-set -l fishtape_file $argv[1]
-set -l fish_release (string split . -- $version)
-if test $fish_release[1] -lt 3; or test $fish_release[1] -eq 3 -a $fish_release[2] -lt 5
-    echo "make test: fish $version is too old (expected fish 3.5 or newer, required by fishtape)" >&2
-    exit 1
-end
+source (status dirname)/../../.config/fish/functions/__dotfiles_check_fish_version.fish
+__dotfiles_check_fish_version $version; or exit 1
 
-source $fishtape_file
+source $argv[1]
 fishtape (path resolve (status dirname)/..)/*.fish
